@@ -2,6 +2,7 @@ import { BadGatewayException, Injectable } from '@nestjs/common';
 import { ProfileClient } from '../clients/profile.client';
 import { WalletClient } from '../clients/wallet.client';
 import { PositionsClient } from '../clients/positions.client';
+import { AuditClient } from '../clients/audit.client';
 
 @Injectable()
 export class DashboardService {
@@ -9,6 +10,7 @@ export class DashboardService {
     private readonly profileClient: ProfileClient,
     private readonly walletClient: WalletClient,
     private readonly positionsClient: PositionsClient,
+    private readonly auditClient: AuditClient,
   ) {}
 
   async getDashboard(userId: string) {
@@ -56,5 +58,11 @@ export class DashboardService {
     } catch {
       throw new BadGatewayException('profile service unavailable');
     }
+  }
+
+  async refresh(userId: string, fail?: string) {
+    await this.auditClient.record(userId, { fail: fail === 'audit' });
+    console.log('[refresh] responding');
+    return { ok: true };
   }
 }
