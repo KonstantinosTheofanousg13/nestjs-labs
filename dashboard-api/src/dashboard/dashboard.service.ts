@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadGatewayException, Injectable } from '@nestjs/common';
 import { ProfileClient } from '../clients/profile.client';
 import { WalletClient } from '../clients/wallet.client';
 import { PositionsClient } from '../clients/positions.client';
@@ -48,5 +48,13 @@ export class DashboardService {
     const positions =
       positionsRes.status === 'fulfilled' ? positionsRes.value : null;
     return { profile, balance, positions, tookMs: Date.now() - start };
+  }
+
+  async profile(userId: string, fail?: string) {
+    try {
+      return await this.profileClient.get(userId, { fail: fail === 'profile' });
+    } catch {
+      throw new BadGatewayException('profile service unavailable');
+    }
   }
 }
