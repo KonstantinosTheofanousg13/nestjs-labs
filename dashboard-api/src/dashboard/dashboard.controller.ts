@@ -24,4 +24,9 @@ export class DashboardController {
   partial(@Param('id') id: string, @Query('fail') fail?: string) {
     return this.dashboardService.partial(id, fail);
   }
+
+  @Get(':id/profile')
+  profile(@Param('id') id: string, @Query('fail') fail?: string) {
+    return this.dashboardService.profile(id, fail);
+  }
 }
