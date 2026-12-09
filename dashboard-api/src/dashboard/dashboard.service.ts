@@ -1,8 +1,16 @@
-import { BadGatewayException, Injectable } from '@nestjs/common';
+import {
+  BadGatewayException,
+  GatewayTimeoutException,
+  Injectable,
+} from '@nestjs/common';
 import { ProfileClient } from '../clients/profile.client';
 import { WalletClient } from '../clients/wallet.client';
 import { PositionsClient } from '../clients/positions.client';
 import { AuditClient } from '../clients/audit.client';
+import { QuoteClient } from '../clients/quote.client';
+import { withTimeout } from '../common/timeout';
+import { FlakyClient } from '../clients/flaky.client';
+import { retry } from '../common/retry';
 
 @Injectable()
 export class DashboardService {
@@ -11,6 +19,8 @@ export class DashboardService {
     private readonly walletClient: WalletClient,
     private readonly positionsClient: PositionsClient,
     private readonly auditClient: AuditClient,
+    private readonly quoteClient: QuoteClient,
+    private readonly flakyClient: FlakyClient,
   ) {}
 
   async getDashboard(userId: string) {
@@ -64,5 +74,21 @@ export class DashboardService {
     await this.auditClient.record(userId, { fail: fail === 'audit' });
     console.log('[refresh] responding');
     return { ok: true };
+  }
+
+  async quote(delayMs: number) {
+    try {
+      return await withTimeout(this.quoteClient.get('EURUSD', delayMs), 1000);
+    } catch {
+      throw new GatewayTimeoutException('quote service timed out');
+    }
+  }
+
+  async flaky(failTimes: number) {
+    try {
+      return await retry((attempt) => this.flakyClient.get(attempt, failTimes));
+    } catch {
+      throw new BadGatewayException('flaky service failed after retries');
+    }
   }
 }
