@@ -1,9 +1,27 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { DashboardService } from './dashboard.service';
 
 @Controller('dashboard')
 export class DashboardController {
   constructor(private readonly dashboardService: DashboardService) {}
+
+  @Get('quote/:delay')
+  quote(@Param('delay') delay: string) {
+    return this.dashboardService.quote(Number(delay));
+  }
+
+  @Get('flaky/:failTimes')
+  flaky(@Param('failTimes', ParseIntPipe) failTimes: number) {
+    return this.dashboardService.flaky(failTimes);
+  }
 
   @Get(':id')
   get(@Param('id') id: string) {
