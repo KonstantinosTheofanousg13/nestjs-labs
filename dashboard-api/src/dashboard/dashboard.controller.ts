@@ -52,4 +52,14 @@ export class DashboardController {
   refresh(@Param('id') id: string, @Query('fail') fail?: string) {
     return this.dashboardService.refresh(id, fail);
   }
+
+  @Get('block/:ms')
+  block(@Param('ms', ParseIntPipe) ms: number) {
+    return this.dashboardService.block(ms);
+  }
+
+  @Get('sleep/:ms')
+  sleep(@Param('ms', ParseIntPipe) ms: number) {
+    return this.dashboardService.sleepFor(ms);
+  }
 }
