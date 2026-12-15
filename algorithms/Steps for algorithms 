@@ -1,0 +1,7 @@
+Here are the five steps:
+
+Clarify: inputs, output, edge cases.
+Brute force: the obvious solution and its Big-O.
+Find the waste: what is it repeating?
+Pick a pattern: hash map, running min or max, stack, sliding window.
+Walk an example by hand, then code it.
