@@ -11,6 +11,7 @@ import { QuoteClient } from '../clients/quote.client';
 import { withTimeout } from '../common/timeout';
 import { FlakyClient } from '../clients/flaky.client';
 import { retry } from '../common/retry';
+import { sleep } from '../common/sleep';
 
 @Injectable()
 export class DashboardService {
@@ -90,5 +91,23 @@ export class DashboardService {
     } catch {
       throw new BadGatewayException('flaky service failed after retries');
     }
+  }
+
+  block(ms: number) {
+    console.log('[block] start');
+    const start = Date.now();
+    while (Date.now() - start < ms) {
+      /* empty */
+    }
+    console.log('[block] end');
+    return { blockedMs: Date.now() - start };
+  }
+
+  async sleepFor(ms: number) {
+    console.log('[sleep] start');
+    const start = Date.now();
+    await sleep(ms);
+    console.log('[sleep] end');
+    return { sleptMs: Date.now() - start };
   }
 }
